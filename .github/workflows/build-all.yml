@@ -1,0 +1,114 @@
+name: Build PC (.exe), Android (.apk) & iOS (.ipa)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows-exe:
+    name: Build Windows PC (.exe)
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies & build Windows EXE
+        shell: pwsh
+        run: |
+          npm install
+          npx electron-builder --win --x64 --publish never
+
+      - name: Publish Windows EXE to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-latest
+          name: "Thông Tin Pháo Binh M82 — Bản phát hành đa nền tảng"
+          make_latest: true
+          fail_on_unmatched_files: true
+          files: |
+            dist_win/ThongTin_M82_Lu96_Portable.exe
+            dist_win/ThongTin_M82_Lu96_Setup.exe
+
+  build-android-apk:
+    name: Build Android (.apk)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Install & Build Capacitor Android APK
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+          mkdir -p android/app/src/main/res/drawable
+          cp assets/icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || true
+          cp assets/icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png || true
+          cd android && chmod +x gradlew && ./gradlew assembleDebug
+          cp app/build/outputs/apk/debug/app-debug.apk ../ThongTin_M82_Lu96_Android.apk
+
+      - name: Publish Android APK to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-latest
+          name: "Thông Tin Pháo Binh M82 — Bản phát hành đa nền tảng"
+          make_latest: true
+          fail_on_unmatched_files: true
+          files: |
+            ThongTin_M82_Lu96_Android.apk
+
+  build-ios-ipa:
+    name: Build iOS (.ipa unsigned)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install & Sync Capacitor iOS
+        run: |
+          npm install
+          npx cap add ios
+          npx cap sync ios
+
+      - name: Build Unsigned iOS IPA
+        run: |
+          cd ios/App
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath build CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/App.app Payload/
+          zip -r ../../ThongTin_M82_Lu96_iOS_Unsigned.ipa Payload
+
+      - name: Publish iOS IPA to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-latest
+          name: "Thông Tin Pháo Binh M82 — Bản phát hành đa nền tảng"
+          make_latest: true
+          fail_on_unmatched_files: true
+          files: |
+            ThongTin_M82_Lu96_iOS_Unsigned.ipa
