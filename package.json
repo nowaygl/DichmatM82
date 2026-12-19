@@ -9,28 +9,31 @@
     "build:win": "electron-builder --win --x64 --publish never"
   },
   "dependencies": {
-    "@capacitor/core": "^6.1.2",
-    "@capacitor/android": "^6.1.2",
-    "@capacitor/ios": "^6.1.2"
+    "@capacitor/core": "6.1.2",
+    "@capacitor/android": "6.1.2",
+    "@capacitor/ios": "6.1.2"
   },
   "devDependencies": {
-    "@capacitor/cli": "^6.1.2",
-    "electron": "^32.2.0",
-    "electron-builder": "^25.1.8"
+    "@capacitor/cli": "6.1.2",
+    "electron": "32.2.0",
+    "electron-builder": "25.1.8"
   },
   "build": {
     "appId": "vn.lu96.thongtinm82",
     "productName": "ThongTin_M82_Lu96",
+    "npmRebuild": false,
     "directories": {
       "output": "dist_win"
     },
     "files": [
       "electron/**/*",
       "web/**/*",
-      "assets/**/*"
+      "assets/**/*",
+      "!node_modules/@capacitor/**/*"
     ],
     "win": {
       "icon": "assets/icon.ico",
+      "signAndEditExecutable": false,
       "target": [
         { "target": "portable", "arch": ["x64"] },
         { "target": "nsis", "arch": ["x64"] }
@@ -42,6 +45,8 @@
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
+      "installerIcon": "assets/icon.ico",
+      "uninstallerIcon": "assets/icon.ico",
       "artifactName": "ThongTin_M82_Lu96_Setup.exe"
     }
   }
