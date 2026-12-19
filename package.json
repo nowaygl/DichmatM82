@@ -1,0 +1,48 @@
+{
+  "name": "thong-tin-m82-lu96",
+  "version": "1.0.0",
+  "description": "Phần mềm dịch Mật ngữ M82 2 chiều và tra cứu Tiêu chuẩn chuyên ngành Thông tin (HTĐ & VTĐ) - Lữ đoàn 96",
+  "author": "Phạm Tiến Đạt - Tiểu đoàn 1 - Lữ đoàn 96 - BTL Pháo Binh - Tên Lửa",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win --x64 --publish never"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2",
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/ios": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^6.1.2",
+    "electron": "^32.2.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "vn.lu96.thongtinm82",
+    "productName": "ThongTin_M82_Lu96",
+    "directories": {
+      "output": "dist_win"
+    },
+    "files": [
+      "electron/**/*",
+      "web/**/*",
+      "assets/**/*"
+    ],
+    "win": {
+      "icon": "assets/icon.ico",
+      "target": [
+        { "target": "portable", "arch": ["x64"] },
+        { "target": "nsis", "arch": ["x64"] }
+      ]
+    },
+    "portable": {
+      "artifactName": "ThongTin_M82_Lu96_Portable.exe"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "artifactName": "ThongTin_M82_Lu96_Setup.exe"
+    }
+  }
+}

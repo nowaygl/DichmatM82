@@ -1,0 +1,13 @@
+{
+  "appId": "vn.lu96.thongtinm82",
+  "appName": "Thong Tin M82",
+  "webDir": "web",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#0e1511"
+  },
+  "ios": {
+    "backgroundColor": "#0e1511",
+    "contentInset": "automatic"
+  }
+}
