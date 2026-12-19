@@ -12,6 +12,8 @@ jobs:
   build-windows-exe:
     name: Build Windows PC (.exe)
     runs-on: windows-latest
+    env:
+      CSC_IDENTITY_AUTO_DISCOVERY: false
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -27,14 +29,12 @@ jobs:
           npm install
           npx electron-builder --win --x64 --publish never
 
-      - name: Publish Windows EXE to GitHub Release
-        uses: softprops/action-gh-release@v2
+      - name: Stage Windows binaries
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: v1.0.0-latest
-          name: "Thông Tin Pháo Binh M82 — Bản phát hành đa nền tảng"
-          make_latest: true
-          fail_on_unmatched_files: true
-          files: |
+          name: windows-exe
+          retention-days: 1
+          path: |
             dist_win/ThongTin_M82_Lu96_Portable.exe
             dist_win/ThongTin_M82_Lu96_Setup.exe
 
@@ -61,21 +61,22 @@ jobs:
           npm install
           npx cap add android
           npx cap sync android
-          mkdir -p android/app/src/main/res/drawable
-          cp assets/icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png || true
-          cp assets/icon.png android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png || true
-          cd android && chmod +x gradlew && ./gradlew assembleDebug
+          rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          rm -f android/app/src/main/res/mipmap-*/ic_launcher*.webp android/app/src/main/res/mipmap-*/ic_launcher*.png
+          for d in mipmap-mdpi mipmap-hdpi mipmap-xhdpi mipmap-xxhdpi mipmap-xxxhdpi; do
+            mkdir -p "android/app/src/main/res/$d"
+            cp assets/icon.png "android/app/src/main/res/$d/ic_launcher.png"
+            cp assets/icon.png "android/app/src/main/res/$d/ic_launcher_round.png"
+          done
+          cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
           cp app/build/outputs/apk/debug/app-debug.apk ../ThongTin_M82_Lu96_Android.apk
 
-      - name: Publish Android APK to GitHub Release
-        uses: softprops/action-gh-release@v2
+      - name: Stage Android APK
+        uses: actions/upload-artifact@v4
         with:
-          tag_name: v1.0.0-latest
-          name: "Thông Tin Pháo Binh M82 — Bản phát hành đa nền tảng"
-          make_latest: true
-          fail_on_unmatched_files: true
-          files: |
-            ThongTin_M82_Lu96_Android.apk
+          name: android-apk
+          retention-days: 1
+          path: ThongTin_M82_Lu96_Android.apk
 
   build-ios-ipa:
     name: Build iOS (.ipa unsigned)
@@ -103,7 +104,28 @@ jobs:
           cp -R build/Build/Products/Release-iphoneos/App.app Payload/
           zip -r ../../ThongTin_M82_Lu96_iOS_Unsigned.ipa Payload
 
-      - name: Publish iOS IPA to GitHub Release
+      - name: Stage iOS IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-ipa
+          retention-days: 1
+          path: ThongTin_M82_Lu96_iOS_Unsigned.ipa
+
+  publish-release:
+    name: Publish All to GitHub Releases
+    needs: [build-windows-exe, build-android-apk, build-ios-ipa]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download all staged builds
+        uses: actions/download-artifact@v4
+        with:
+          path: release_files
+          merge-multiple: true
+
+      - name: List release files
+        run: ls -la release_files
+
+      - name: Publish to GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.0-latest
@@ -111,4 +133,7 @@ jobs:
           make_latest: true
           fail_on_unmatched_files: true
           files: |
-            ThongTin_M82_Lu96_iOS_Unsigned.ipa
+            release_files/ThongTin_M82_Lu96_Portable.exe
+            release_files/ThongTin_M82_Lu96_Setup.exe
+            release_files/ThongTin_M82_Lu96_Android.apk
+            release_files/ThongTin_M82_Lu96_iOS_Unsigned.ipa
